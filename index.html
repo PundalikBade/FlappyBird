@@ -8,18 +8,77 @@
 </head>
 <body>
 	hii
-	<canvas id="game" style="border: 10px solid black;" height="1600" width="900">
+	<canvas id="game" style="border: 10px solid black;" height="1000" width="900">
 	</canvas>
 	hell
 
-	<script>
-		let canvas = document.getElementById("game");
-		let ctx = canvas.getContext("2d");
-		
-		ctx.beginPath();
+<script>
+function main() {
+  let canvas = document.getElementById("game");
+  let ctx = canvas.getContext("2d");
 
-		ctx.rect(10,20,150,100);
-		ctx.fill();
-	</script>
+  let y = 200;
+  let yVelocity = 0;
+  let yAcc = 0.3; // gravity
+
+  // Pipe settings
+  const pipeWidth = 100;
+  const gapHeight = 200;
+  let pipes = [
+    { x: 600, gapY: 200 },
+    { x: 900, gapY: 250 } // two pipes spaced apart
+  ];
+
+  // Controls
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space") {
+      yVelocity = -6; // jump
+    }
+  });
+
+  function gameLoop() {
+    // Bird physics
+    yVelocity += yAcc;
+    y += yVelocity;
+    if (y + 100 > canvas.height) {
+      y = canvas.height - 100;
+      yVelocity = 0;
+    }
+
+    // Clear screen
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Bird
+    ctx.fillStyle = "blue";
+    ctx.fillRect(10, y, 50, 50);
+
+    // Pipes
+    ctx.fillStyle = "green";
+    pipes.forEach(pipe => {
+      // Move pipe left
+      pipe.x -= 2;
+
+      // Top pipe
+      ctx.fillRect(pipe.x, 0, pipeWidth, pipe.gapY);
+
+      // Bottom pipe
+      ctx.fillRect(pipe.x, pipe.gapY + gapHeight, pipeWidth, canvas.height - (pipe.gapY + gapHeight));
+
+      // Reset pipe if off screen
+      if (pipe.x + pipeWidth < 0) {
+        pipe.x = canvas.width;
+        pipe.gapY = Math.floor(Math.random() * (canvas.height - gapHeight - 50)) + 25;
+      }
+    });
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  gameLoop();
+}
+main();
+</script>
+
+	
 </body>
-</html>
+</html>,
